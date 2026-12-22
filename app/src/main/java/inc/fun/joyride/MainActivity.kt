@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
     private val authTab = AuthTabIntent.registerActivityResultLauncher(this) { result ->
         if (result.resultCode == AuthTabIntent.RESULT_CANCELED) cancelCallback?.invoke()
     }
-    private enum class Page { WELCOME, SIGN_IN, ACCESS, HOME }
+    private enum class Page { WELCOME, SIGN_IN, ACCESS, HOME, WIT }
     private val login by lazy { ChatLogin(applicationContext) }
     private val setup by lazy { getSharedPreferences("setup", MODE_PRIVATE) }
     private val live get() = SkydiveForeground.active != null
@@ -93,14 +93,7 @@ class MainActivity : ComponentActivity() {
         accessDenied = state?.getBoolean("accessDenied") == true
         widgetStart = state?.getBoolean("widgetStart") ?: isWidgetStart(intent)
         val saved = state?.getString("page")?.let(Page::valueOf)
-        show(when {
-            live -> Page.HOME
-            saved != null -> saved
-            !setup.getBoolean("welcomed", false) -> Page.WELCOME
-            !login.signedIn -> Page.SIGN_IN
-            !setup.getBoolean("finished", false) -> Page.ACCESS
-            else -> Page.HOME
-        })
+        show(Page.WIT)
     }
 
     override fun onSaveInstanceState(out: Bundle) {
@@ -134,6 +127,7 @@ class MainActivity : ComponentActivity() {
             Page.HOME -> HomeView(this, {
                 if (live) SkydiveForeground.active?.end() else startVoice()
             }, ::options) { browse(Uri.parse("https://discord.gg/qYBbGmwBhr")) }
+            Page.WIT -> WitHomeView(this)
         }
         pages.addView(screen, MATCH_PARENT, MATCH_PARENT)
         if (intro != null) {
